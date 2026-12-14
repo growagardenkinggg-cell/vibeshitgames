@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Games</title>
+<meta name="description" content="Games I made. Play them in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0f14'/%3E%3Cpath d='M22 20h20a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8z' fill='%23ff4a3d'/%3E%3Ccircle cx='26' cy='32' r='4' fill='%230d0f14'/%3E%3Ccircle cx='40' cy='32' r='4' fill='%230d0f14'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0d0f14; --panel:#161a21; --ink:#ece6d6; --dim:#8d9097; --line:rgba(236,230,214,.12); --accent:#ff4a3d; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f4f1ea; --panel:#fff; --ink:#1a1c20; --dim:#666a72; --line:rgba(0,0,0,.12); --accent:#d8382c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 16px; }
+  header { padding:48px 0 24px; display:flex; flex-wrap:wrap; gap:16px; align-items:end; justify-content:space-between; }
+  h1 { margin:0; font-size:clamp(32px,6vw,52px); letter-spacing:-.02em; line-height:1; }
+  h1 span { color:var(--accent); }
+  .sub { margin:8px 0 0; color:var(--dim); }
+  input[type=search] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:inherit; width:min(100%,260px); }
+  input[type=search]:focus-visible, a.card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+  .tags button { font:inherit; font-size:14px; background:transparent; color:var(--dim); border:1px solid var(--line); border-radius:99px; padding:4px 12px; cursor:pointer; }
+  .tags button.on { color:var(--ink); border-color:var(--accent); }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); padding-bottom:64px; }
+  a.card { display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; transition:transform .15s,border-color .15s; }
+  a.card:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .thumb { aspect-ratio:16/9; background:linear-gradient(135deg,#1d222b,#0d0f14); display:grid; place-items:center; font-size:40px; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .meta { padding:14px 16px 16px; }
+  .meta h2 { margin:0 0 4px; font-size:20px; }
+  .meta p { margin:0 0 10px; color:var(--dim); font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips span { font-size:12px; color:var(--dim); border:1px solid var(--line); border-radius:99px; padding:1px 8px; }
+  .empty { color:var(--dim); padding:40px 0; }
+  footer { border-top:1px solid var(--line); padding:20px 0 40px; color:var(--dim); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>My <span>Games</span></h1>
+      <p class="sub">Made by me. Free to play in your browser.</p>
+    </div>
+    <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+  </header>
+  <div class="tags" id="tags"></div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+</div>
+<footer><div class="wrap">New games appear here automatically.</div></footer>
+<script>
+(function () {
+  var grid = document.getElementById('grid'), tagsEl = document.getElementById('tags'), q = document.getElementById('q');
+  var games = [], tag = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var list = games.filter(function (g) {
+      return (!tag || (g.tags || []).indexOf(tag) >= 0) &&
+        (!term || (g.title + ' ' + (g.description || '') + ' ' + (g.tags || []).join(' ')).toLowerCase().indexOf(term) >= 0);
+    });
+    if (!list.length) { grid.innerHTML = '<p class="empty">No games found.</p>'; return; }
+    grid.innerHTML = list.map(function (g) {
+      var base = 'games/' + encodeURIComponent(g.slug) + '/';
+      var img = g.thumb ? '<img src="' + base + encodeURIComponent(g.thumb) + '" alt="" loading="lazy">' : '🎮';
+      return '<a class="card" href="' + base + '"><div class="thumb">' + img + '</div><div class="meta"><h2>' + esc(g.title) + '</h2><p>' + esc(g.description) + '</p><div class="chips">' +
+        (g.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div></a>';
+    }).join('');
+  }
+  function renderTags() {
+    var all = []; games.forEach(function (g) { (g.tags || []).forEach(function (t) { if (all.indexOf(t) < 0) all.push(t); }); });
+    if (all.length < 2) { tagsEl.innerHTML = ''; return; }
+    tagsEl.innerHTML = ['All'].concat(all).map(function (t) { return '<button type="button" class="' + ((t === 'All' ? '' : t) === tag ? 'on' : '') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+  }
+  tagsEl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tag = b.dataset.t === 'All' ? '' : b.dataset.t; renderTags(); render(); });
+  q.addEventListener('input', render);
+  fetch('games.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    games = d.slice().sort(function (a, b) { return String(b.added).localeCompare(String(a.added)); });
+    renderTags(); render();
+  }).catch(function () { grid.innerHTML = '<p class="empty">Could not load games.json. Open this site through a web server (or the Vercel link), not by double-clicking the file.</p>'; });
+})();
+</script>
+</body>
+</html>
