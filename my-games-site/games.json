@@ -3,15 +3,11 @@
     "slug": "graveyard-shift",
     "title": "Graveyard Shift",
     "description": "Round-based zombie survival at a rain-soaked truck stop. Press RightShift in game for the cheat menu.",
-    "tags": [
-      "shooter",
-      "3D",
-      "zombies"
-    ],
+    "tags": ["shooter", "3D", "zombies"],
     "thumb": "thumb.webp",
     "added": "2026-12-14"
-  }
-    {
+  },
+  {
     "slug": "Umbra",
     "title": "Umbra",
     "description": "One line about the game.",
