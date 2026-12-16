@@ -11,4 +11,12 @@
     "thumb": "thumb.webp",
     "added": "2026-12-14"
   }
+    {
+    "slug": "Umbra",
+    "title": "Umbra",
+    "description": "One line about the game.",
+    "tags": ["arcade"],
+    "thumb": "thumb.png",
+    "added": "2026-12-16"
+  }
 ]
